@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Add and verify all legacy redirects, including case and trailing-slash variants.
+- [x] Verify sitewide self-referencing metadata and the 404 noindex notice with navigation links.
+- [x] Replace template social metadata with the requested 1200×630 brand image and verify the matching homepage title.
+
 - [x] Show only client logos without name captions and use the official Ram Bandhu logo for Empire.
 
 - [x] Keep franchise submissions in Admin and email Nishant; send all resume notifications to HR in English; live test submissions were saved and SMTP accepted both emails (signed-in Admin verification remains unavailable).

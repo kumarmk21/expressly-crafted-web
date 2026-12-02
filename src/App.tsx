@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { lazy, Suspense } from "react";
 import MobileContactBar from "./components/MobileContactBar";
@@ -30,6 +30,8 @@ const AdminLogin = lazy(() => import("./pages/admin/AdminLogin"));
 const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
 import { QuoteProvider } from "./context/QuoteContext";
 import QuoteDialog from "./components/QuoteDialog";
+import RouteMetadata from "./components/RouteMetadata";
+import { redirects } from "./config/redirects";
 
 import { useVersionCheck } from "./hooks/useVersionCheck";
 
@@ -49,8 +51,12 @@ const App = () => (
         <VersionWatcher />
         <QuoteProvider>
           <BrowserRouter>
+            <RouteMetadata />
             <Suspense fallback={<div className="min-h-screen" />}>
             <Routes>
+              {Object.entries(redirects).map(([oldPath, newPath]) => (
+                <Route key={oldPath} path={oldPath} caseSensitive={false} element={<Navigate to={newPath} replace />} />
+              ))}
               <Route path="/" element={<Index />} />
               <Route path="/employee-login" element={<EmployeeLogin />} />
               <Route path="/events-news" element={<EventsNews />} />

@@ -12,7 +12,8 @@ import ColdChainExtras from "@/components/services/ColdChainExtras";
 
 const ServiceDetail = () => {
   const { slug } = useParams<{ slug: string }>();
-  const service = slug ? getServiceBySlug(slug) : undefined;
+  // Preserve the legacy coldchain destination without changing the existing service.
+  const service = slug ? getServiceBySlug(slug === "coldchain" ? "cold-chain" : slug) : undefined;
   const { openQuote } = useQuote();
 
   useEffect(() => {

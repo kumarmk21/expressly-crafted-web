@@ -265,10 +265,8 @@ const Blog = () => {
       <Helmet>
         <title>Logistics Blog | Scorpion Express</title>
         <meta name="description" content="Updates, milestones and stories from the Scorpion Express team — logistics insights from across India." />
-        <link rel="canonical" href="https://scorpionexpress.in/blog" />
         <meta property="og:title" content="Logistics Blog | Scorpion Express" />
         <meta property="og:description" content="Updates, milestones and stories from the Scorpion Express team." />
-        <meta property="og:url" content="https://scorpionexpress.in/blog" />
         <meta property="og:type" content="website" />
       </Helmet>
       <Navbar />

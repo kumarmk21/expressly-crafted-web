@@ -2,6 +2,8 @@ import { render } from "@testing-library/react";
 import { HelmetProvider } from "react-helmet-async";
 import { expect, it } from "vitest";
 import Seo from "./Seo";
+import { MemoryRouter } from "react-router-dom";
+import RouteMetadata from "./RouteMetadata";
 
 const tick = () => new Promise((r) => setTimeout(r, 20));
 
@@ -11,7 +13,10 @@ const headValue = (selector: string, attr: string) =>
 it("tells search engines the page lives on scorpionexpress.in", async () => {
   render(
     <HelmetProvider>
-      <Seo title="About Scorpion Express" description="About us" path="/about" />
+      <MemoryRouter initialEntries={["/about"]}>
+        <RouteMetadata />
+        <Seo title="About Scorpion Express" description="About us" path="/about" />
+      </MemoryRouter>
     </HelmetProvider>,
   );
   await tick();
@@ -22,7 +27,10 @@ it("tells search engines the page lives on scorpionexpress.in", async () => {
 it("never points a page address at the lovable.app host", async () => {
   render(
     <HelmetProvider>
-      <Seo title="Careers at Scorpion Express" description="Jobs" path="/careers" />
+      <MemoryRouter initialEntries={["/careers"]}>
+        <RouteMetadata />
+        <Seo title="Careers at Scorpion Express" description="Jobs" path="/careers" />
+      </MemoryRouter>
     </HelmetProvider>,
   );
   await tick();

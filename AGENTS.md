@@ -17,3 +17,5 @@
 - Homepage notices use a parent-controlled sequence and close callbacks so the privacy notice opens only after the fraud alert is dismissed, without overlapping dialogs or global events.
 - Client logo presentation uses a local asset-pointer override for a requested brand replacement while preserving the admin's underlying company record.
 - Every public page address the site publishes — canonical, og:url, structured-data URLs, sitemap entries and stored asset URLs — uses the project's own primary domain, never the Lovable preview host, because search engines show the address a page declares as its own.
+- RouteMetadata exclusively owns canonical, og:url and share-image tags inside BrowserRouter; deriving URLs from the current pathname covers every route without duplicate page-level canonicals, and static social fallbacks use Helmet's data-rh marker so they are replaced rather than duplicated.
+- Legacy paths live in one redirects map and App registers case-insensitive Navigate replacements; keep destination services reachable through aliases when their historical slugs differ.
