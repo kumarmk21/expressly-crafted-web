@@ -23,6 +23,7 @@ export type Database = {
           official_id: string | null
           role: Database["public"]["Enums"]["app_role_vms"]
         }
+        ComputedFields: never
         Insert: {
           auth_user_id: string
           created_at?: string
@@ -58,6 +59,7 @@ export type Database = {
           question_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           answer_text?: string
           application_id: string
@@ -103,6 +105,7 @@ export type Database = {
           submitted_at: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           current_level?: number
@@ -144,6 +147,7 @@ export type Database = {
           id: string
           workflow_id: string | null
         }
+        ComputedFields: never
         Insert: {
           application_id: string
           approver_id: string
@@ -196,6 +200,7 @@ export type Database = {
           sla_deadline: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           actioned_at?: string | null
           application_id: string
@@ -249,6 +254,7 @@ export type Database = {
           post_id: string
           visitor_key: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -283,6 +289,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           author_name?: string
           body?: string
@@ -320,6 +327,7 @@ export type Database = {
           updated_at: string
           year: string | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -357,6 +365,7 @@ export type Database = {
           partner_since: string | null
           services: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_order?: number
@@ -391,6 +400,7 @@ export type Database = {
           is_available: boolean
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           contact_number?: string
           created_at?: string
@@ -426,6 +436,7 @@ export type Database = {
           phone: string | null
           subject: string | null
         }
+        ComputedFields: never
         Insert: {
           company?: string | null
           created_at?: string
@@ -468,6 +479,7 @@ export type Database = {
           status: string
           worked_as_franchisee: boolean | null
         }
+        ComputedFields: never
         Insert: {
           business_type?: string | null
           company_name?: string | null
@@ -521,6 +533,7 @@ export type Database = {
           tracking_number: string
           visit_record_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string
@@ -572,6 +585,7 @@ export type Database = {
           id: string
           uploaded_at: string
         }
+        ComputedFields: never
         Insert: {
           application_id: string
           file_name: string
@@ -613,6 +627,7 @@ export type Database = {
           updated_at: string
           url: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -656,6 +671,7 @@ export type Database = {
           type: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -706,6 +722,7 @@ export type Database = {
           role: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -761,6 +778,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           department?: string
@@ -801,6 +819,7 @@ export type Database = {
           role: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_order?: number
@@ -839,6 +858,7 @@ export type Database = {
           updated_at: string
           zone: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           city?: string | null
@@ -886,6 +906,7 @@ export type Database = {
           updated_at: string
           value: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           created_at?: string
@@ -919,6 +940,7 @@ export type Database = {
           status: Database["public"]["Enums"]["notification_status_vms"]
           visit_record_id: string | null
         }
+        ComputedFields: never
         Insert: {
           error_message?: string | null
           id?: string
@@ -966,6 +988,7 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -997,16 +1020,17 @@ export type Database = {
       page_blocks: {
         Row: {
           block_type: string
-          content: Json
+          content: NonNullable<Json>
           created_at: string
           display_order: number
           id: string
           page_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           block_type: string
-          content?: Json
+          content?: NonNullable<Json>
           created_at?: string
           display_order?: number
           id?: string
@@ -1015,7 +1039,7 @@ export type Database = {
         }
         Update: {
           block_type?: string
-          content?: Json
+          content?: NonNullable<Json>
           created_at?: string
           display_order?: number
           id?: string
@@ -1042,6 +1066,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1076,6 +1101,7 @@ export type Database = {
           section: string
           tooltip_text: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_order?: number
@@ -1119,6 +1145,7 @@ export type Database = {
           privacy_consent: boolean
           service: string
         }
+        ComputedFields: never
         Insert: {
           company?: string | null
           consented_at?: string | null
@@ -1161,6 +1188,7 @@ export type Database = {
           status: string
           tracking_number: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           customer_email?: string | null
@@ -1189,17 +1217,18 @@ export type Database = {
         Row: {
           key: string
           updated_at: string
-          value: Json
+          value: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           key: string
           updated_at?: string
-          value?: Json
+          value?: NonNullable<Json>
         }
         Update: {
           key?: string
           updated_at?: string
-          value?: Json
+          value?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -1215,6 +1244,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description: string
@@ -1251,6 +1281,7 @@ export type Database = {
           subject: string
           ticket_number: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description: string
@@ -1282,6 +1313,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1315,6 +1347,7 @@ export type Database = {
           role: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date_of_joining?: string
@@ -1383,6 +1416,7 @@ export type Database = {
           visitor_id: string
           visitor_type: Database["public"]["Enums"]["visitor_type"]
         }
+        ComputedFields: never
         Insert: {
           approved_at?: string | null
           approved_by?: string | null
@@ -1444,6 +1478,7 @@ export type Database = {
           photo_url: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           full_name: string
@@ -1467,10 +1502,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      get_my_role: { Args: never; Returns: string }
-      get_vms_official_id: { Args: never; Returns: string }
+      get_my_role: { Args: Record<PropertyKey, never>; Returns: string }
+      get_vms_official_id: { Args: Record<PropertyKey, never>; Returns: string }
       get_vms_role: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["app_role_vms"]
       }
       has_role: {
