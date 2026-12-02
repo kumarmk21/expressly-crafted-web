@@ -16,3 +16,4 @@
 - Technology cards separate fixed-aspect images from their text rather than overlaying descriptions, preserving image clarity and readable content on phones.
 - Homepage notices use a parent-controlled sequence and close callbacks so the privacy notice opens only after the fraud alert is dismissed, without overlapping dialogs or global events.
 - Client logo presentation uses a local asset-pointer override for a requested brand replacement while preserving the admin's underlying company record.
+- Every public page address the site publishes — canonical, og:url, structured-data URLs, sitemap entries and stored asset URLs — uses the project's own primary domain, never the Lovable preview host, because search engines show the address a page declares as its own.

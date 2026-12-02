@@ -49,6 +49,7 @@ const DynamicPage = () => {
         <Helmet>
           <title>{page.title}</title>
           {page.meta_description && <meta name="description" content={page.meta_description} />}
+          <link rel="canonical" href={`https://scorpionexpress.in/p/${slug}`} />
         </Helmet>
       )}
       <main className="flex-1">

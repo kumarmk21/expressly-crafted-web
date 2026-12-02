@@ -47,6 +47,7 @@ const EventsNews = () => {
     <div className="min-h-screen bg-background">
       <Helmet>
         <title>Events & News | Scorpion Express</title>
+        <link rel="canonical" href="https://scorpionexpress.in/events-news" />
         <meta name="description" content="Latest Scorpion news, events, and Employee of the Month celebrations." />
       </Helmet>
       <TopBar />
