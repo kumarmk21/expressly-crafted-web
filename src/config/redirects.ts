@@ -18,4 +18,9 @@ export const redirects: Record<string, string> = {
   "/scorpxprivacy": "/legal/privacy-policy",
   "/freightcalculator": "/",
   "/sample": "/",
+  "/contactus": "/contact",
+  "/aboutus": "/about",
+  "/career": "/careers",
+  "/privacy-policy": "/legal/privacy-policy",
+  "/terms": "/legal/terms-and-conditions",
 };

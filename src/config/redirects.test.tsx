@@ -23,6 +23,11 @@ const expected = [
   ["/scorpxprivacy", "/legal/privacy-policy"],
   ["/freightcalculator", "/"],
   ["/sample", "/"],
+  ["/contactus", "/contact"],
+  ["/aboutus", "/about"],
+  ["/career", "/careers"],
+  ["/privacy-policy", "/legal/privacy-policy"],
+  ["/terms", "/legal/terms-and-conditions"],
 ];
 
 function LocationResult() {
