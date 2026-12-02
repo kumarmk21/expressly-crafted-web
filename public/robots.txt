@@ -16,4 +16,4 @@ Disallow: /admin
 Disallow: /employee-login
 Disallow: /employee-portal
 
-Sitemap: https://expressly-crafted-web.lovable.app/sitemap.xml
+Sitemap: https://scorpionexpress.in/sitemap.xml
