@@ -1,6 +1,6 @@
 import { Helmet } from "react-helmet-async";
 
-const SITE_URL = "https://expressly-crafted-web.lovable.app";
+const SITE_URL = "https://scorpionexpress.in";
 
 interface SeoProps {
   title: string;

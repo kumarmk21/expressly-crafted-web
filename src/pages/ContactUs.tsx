@@ -61,7 +61,7 @@ const ContactUs = () => {
           name: "Scorpion Express Pvt. Ltd.",
           telephone: "+91-22-2497-8815",
           email: "info@scorpiongroup.in",
-          url: "https://expressly-crafted-web.lovable.app/contact",
+          url: "https://scorpionexpress.in/contact",
           address: {
             "@type": "PostalAddress",
             streetAddress: "610, Shah & Nahar Industrial Estate, Dr. E. Moses Road, Worli",
