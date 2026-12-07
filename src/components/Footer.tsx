@@ -76,7 +76,7 @@ const Footer = () => {
             </div>
             <div className="mt-3 flex flex-wrap gap-2">
               <Button asChild size="sm" variant="outline" className="h-8 px-2.5 text-xs"><Link to="/employee-login">Employee Portal</Link></Button>
-              <Button asChild size="sm" className="h-8 px-2.5 text-xs"><a href="https://cms.scorpiongroup.in/" target="_blank" rel="noopener noreferrer">Customer Portal</a></Button>
+              <Button asChild size="sm" className="h-8 px-2.5 text-xs"><Link to="/customer-portal">Customer Portal</Link></Button>
             </div>
           </div>
         </div>
