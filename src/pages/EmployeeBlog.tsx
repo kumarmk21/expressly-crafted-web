@@ -33,6 +33,8 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { supabase } from "@/integrations/supabase/client";
+import SocialPostEmbeds from "@/components/SocialPostEmbeds";
+import { getSocialEmbed, splitSocialEmbedUrls } from "@/lib/socialEmbeds";
 import scorpionLogo from "@/assets/scorpion-logo.png";
 
 const SESSION_KEY = "scorpion_emp_session";
@@ -44,6 +46,7 @@ type BlogPost = {
   title: string;
   body: string;
   cover_image_url: string | null;
+  social_embed_urls: string[];
   tags: string[];
   created_at: string;
 };
@@ -112,6 +115,7 @@ const NewPostDialog = ({
 }) => {
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
+  const [socialLinks, setSocialLinks] = useState("");
   const [tagInput, setTagInput] = useState("");
   const [tags, setTags] = useState<string[]>([]);
   const [coverUrl, setCoverUrl] = useState<string | null>(null);
@@ -123,6 +127,7 @@ const NewPostDialog = ({
   const reset = () => {
     setTitle("");
     setBody("");
+    setSocialLinks("");
     setTagInput("");
     setTags([]);
     setCoverUrl(null);
@@ -186,12 +191,23 @@ const NewPostDialog = ({
       toast.error(parsed.error.errors[0].message);
       return;
     }
+    const socialUrls = splitSocialEmbedUrls(socialLinks);
+    if (socialUrls.length > 6) {
+      toast.error("You can add up to 6 social media posts");
+      return;
+    }
+    const socialEmbeds = socialUrls.map(getSocialEmbed);
+    if (socialEmbeds.some((embed) => !embed)) {
+      toast.error("Use valid LinkedIn, Facebook or Instagram post links, one per line");
+      return;
+    }
     setPublishing(true);
     const { error } = await supabase.from("blog_posts").insert({
       author_name: authorName,
       title: parsed.data.title,
       body: parsed.data.body,
       cover_image_url: coverUrl,
+      social_embed_urls: socialEmbeds.map((embed) => embed!.originalUrl),
       tags: parsed.data.tags,
       is_published: true,
     });
@@ -284,6 +300,24 @@ const NewPostDialog = ({
             />
             <p className="text-[11px] text-muted-foreground">
               Tip: leave a blank line between paragraphs. Images inserted will appear inline.
+            </p>
+          </div>
+
+          {/* Social media embeds */}
+          <div className="space-y-2">
+            <Label htmlFor="social-links" className="text-xs uppercase tracking-wider font-bold">
+              Social media post links <span className="font-normal text-muted-foreground">(optional)</span>
+            </Label>
+            <Textarea
+              id="social-links"
+              value={socialLinks}
+              onChange={(e) => setSocialLinks(e.target.value)}
+              placeholder="Paste LinkedIn, Facebook or Instagram post links — one per line"
+              rows={4}
+              className="resize-y"
+            />
+            <p className="text-[11px] text-muted-foreground">
+              Add up to 6 links. Each post will automatically appear immediately below the blog heading.
             </p>
           </div>
 
@@ -428,6 +462,7 @@ const PostViewDialog = ({ post, onClose }: { post: BlogPost | null; onClose: () 
               </span>
             </DialogDescription>
           </DialogHeader>
+          <SocialPostEmbeds urls={post.social_embed_urls} />
           {post.cover_image_url && (
             <img
               src={post.cover_image_url}
@@ -477,7 +512,7 @@ const EmployeeBlog = () => {
     setLoading(true);
     const { data, error } = await supabase
       .from("blog_posts")
-      .select("id, author_name, title, body, cover_image_url, tags, created_at")
+      .select("id, author_name, title, body, cover_image_url, social_embed_urls, tags, created_at")
       .eq("is_published", true)
       .order("created_at", { ascending: false })
       .limit(200);

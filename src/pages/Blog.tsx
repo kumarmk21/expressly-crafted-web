@@ -8,6 +8,7 @@ import Footer from "@/components/Footer";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
+import SocialPostEmbeds from "@/components/SocialPostEmbeds";
 
 const VISITOR_KEY_STORAGE = "scorpion_blog_visitor";
 
@@ -17,6 +18,7 @@ type BlogPost = {
   title: string;
   body: string;
   cover_image_url: string | null;
+  social_embed_urls: string[];
   tags: string[];
   created_at: string;
 };
@@ -163,7 +165,7 @@ const Blog = () => {
     setLoading(true);
     const { data: postsData, error } = await supabase
       .from("blog_posts")
-      .select("id, author_name, title, body, cover_image_url, tags, created_at")
+      .select("id, author_name, title, body, cover_image_url, social_embed_urls, tags, created_at")
       .eq("is_published", true)
       .order("created_at", { ascending: false })
       .limit(200);
@@ -388,6 +390,7 @@ const Blog = () => {
                   <span className="inline-flex items-center gap-1"><Calendar className="h-3 w-3" /> {formatDate(viewing.created_at)}</span>
                 </DialogDescription>
               </DialogHeader>
+              <SocialPostEmbeds urls={viewing.social_embed_urls} />
               {viewing.cover_image_url && (
                 <img src={viewing.cover_image_url} alt={viewing.title} className="w-full max-h-[420px] object-cover border border-border" />
               )}

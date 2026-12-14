@@ -285,6 +285,7 @@ export type Database = {
           created_at: string
           id: string
           is_published: boolean
+          social_embed_urls: string[]
           tags: string[]
           title: string
           updated_at: string
@@ -297,6 +298,7 @@ export type Database = {
           created_at?: string
           id?: string
           is_published?: boolean
+          social_embed_urls?: string[]
           tags?: string[]
           title: string
           updated_at?: string
@@ -308,6 +310,7 @@ export type Database = {
           created_at?: string
           id?: string
           is_published?: boolean
+          social_embed_urls?: string[]
           tags?: string[]
           title?: string
           updated_at?: string
