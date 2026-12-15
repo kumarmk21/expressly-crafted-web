@@ -10,7 +10,6 @@ import {
   Plus,
   Send,
   Tag as TagIcon,
-  Trash2,
   User as UserIcon,
   X,
   Heart,
@@ -22,16 +21,6 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { supabase } from "@/integrations/supabase/client";
 import SocialPostEmbeds from "@/components/SocialPostEmbeds";
 import { getSocialEmbed, splitSocialEmbedUrls } from "@/lib/socialEmbeds";
@@ -377,12 +366,10 @@ const PostCard = ({
   post,
   likeCount,
   onOpen,
-  onDelete,
 }: {
   post: BlogPost;
   likeCount: number;
   onOpen: () => void;
-  onDelete: () => void;
 }) => (
   <article className="group bg-white border border-border hover:border-primary hover:shadow-lg transition-all flex flex-col">
     {!post.body.trim() && post.social_embed_urls?.length > 0 && (
@@ -428,13 +415,14 @@ const PostCard = ({
         <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-2.5 py-1.5 border border-border text-foreground">
           <Heart className="h-3.5 w-3.5 text-primary fill-primary" /> {likeCount} {likeCount === 1 ? "like" : "likes"}
         </span>
-        <button
-          onClick={onDelete}
-          className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-2.5 py-1.5 border border-border text-muted-foreground hover:border-destructive hover:text-destructive transition-colors"
-          aria-label="Delete post"
-        >
-          <Trash2 className="h-3.5 w-3.5" /> Remove
-        </button>
+        {!post.body.trim() && post.social_embed_urls?.length > 0 && (
+          <Link
+            to="/blog/login"
+            className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-2.5 py-1.5 border border-border text-muted-foreground hover:border-primary hover:text-primary transition-colors"
+          >
+            Manage social post
+          </Link>
+        )}
       </div>
     </div>
   </article>
@@ -491,8 +479,6 @@ const EmployeeBlog = () => {
   const [activeTag, setActiveTag] = useState<string | null>(null);
   const [openNew, setOpenNew] = useState(false);
   const [viewing, setViewing] = useState<BlogPost | null>(null);
-  const [deleteTarget, setDeleteTarget] = useState<BlogPost | null>(null);
-  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     try {
@@ -539,20 +525,6 @@ const EmployeeBlog = () => {
   useEffect(() => {
     fetchPosts();
   }, []);
-
-  const handleDelete = async () => {
-    if (!deleteTarget) return;
-    setDeleting(true);
-    const { error } = await supabase.from("blog_posts").delete().eq("id", deleteTarget.id);
-    setDeleting(false);
-    if (error) {
-      toast.error(error.message);
-      return;
-    }
-    toast.success("Post removed");
-    setDeleteTarget(null);
-    fetchPosts();
-  };
 
   const allTags = useMemo(() => {
     const set = new Set<string>();
@@ -648,6 +620,10 @@ const EmployeeBlog = () => {
           </Button>
         </div>
 
+        <div className="mb-6 border border-border bg-white p-4 text-sm text-muted-foreground">
+          To add or delete social posts, use <Link to="/blog/login" className="font-semibold text-primary underline">Blog sign in</Link> with your authorised Blog account.
+        </div>
+
         {/* Filters */}
         <div className="bg-white border border-border p-4 mb-6 flex flex-col md:flex-row md:items-center gap-3">
           <div className="relative flex-1">
@@ -710,7 +686,6 @@ const EmployeeBlog = () => {
                 post={p}
                 likeCount={likeCounts[p.id] || 0}
                 onOpen={() => setViewing(p)}
-                onDelete={() => setDeleteTarget(p)}
               />
             ))}
           </div>
@@ -731,27 +706,7 @@ const EmployeeBlog = () => {
       />
       <PostViewDialog post={viewing} onClose={() => setViewing(null)} />
 
-      <AlertDialog open={!!deleteTarget} onOpenChange={(v) => !v && setDeleteTarget(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Remove this post?</AlertDialogTitle>
-            <AlertDialogDescription>
-              "{deleteTarget?.title}" will be permanently deleted along with its likes. This can't be undone.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={(e) => { e.preventDefault(); handleDelete(); }}
-              disabled={deleting}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-            >
-              {deleting ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Trash2 className="h-4 w-4 mr-2" />}
-              Remove
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+
     </div>
   );
 };

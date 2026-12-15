@@ -20,3 +20,5 @@
 - RouteMetadata exclusively owns canonical, og:url and share-image tags inside BrowserRouter; deriving URLs from the current pathname covers every route without duplicate page-level canonicals, and static social fallbacks use Helmet's data-rh marker so they are replaced rather than duplicated.
 - Legacy paths live in one redirects map and App registers case-insensitive Navigate replacements; keep destination services reachable through aliases when their historical slugs differ.
 - Link-only social posts are managed only on the dedicated lazy-loaded Blog sign-in page at /blog/login (the visible name is "Blog", never "Branding"; the server role keeps its internal name): the save-social-post endpoint verifies the Supabase sign-in and a server-held branding/admin role, stores an empty body and the original URL, deletion is limited by RLS to link-only posts, and both blog feeds render official embeds; no AI or scraping is needed.
+
+- Employee Blog is not a deletion authority: route social-post management to /blog/login and keep written-article deletion in Admin, because employee sessions do not grant Supabase Blog roles.
