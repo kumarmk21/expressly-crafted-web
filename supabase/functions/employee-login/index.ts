@@ -1,4 +1,5 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { createEmployeeSession, revokeEmployeeSession } from '../_shared/employeeSession.ts';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -12,6 +13,12 @@ Deno.serve(async (req) => {
     });
 
   try {
+    if (req.method === 'DELETE') {
+      await revokeEmployeeSession(req.headers.get('Authorization'));
+      return json({ success: true });
+    }
+    if (req.method !== 'POST') return json({ success: false, message: 'Method not allowed' }, 405);
+
     const { userId, password } = await req.json();
 
     if (!userId || !password || typeof userId !== 'string' || typeof password !== 'string') {
@@ -60,6 +67,8 @@ Deno.serve(async (req) => {
       // Non-fatal: master check is a best-effort guard
     }
 
+    const session = await createEmployeeSession(String(data.userId));
+
     return json({
       success: true,
       user: {
@@ -71,6 +80,8 @@ Deno.serve(async (req) => {
         designation: data.designation,
         userType: data.userType,
         token: data.token,
+        sessionToken: session.token,
+        sessionExpiresAt: session.expiresAt,
       },
     });
   } catch (err) {

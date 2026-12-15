@@ -44,6 +44,8 @@ type EmpSession = {
   name?: string;
   empId?: string;
   emailId?: string;
+  sessionToken?: string;
+  sessionExpiresAt?: string;
 };
 
 const loginSchema = z.object({
@@ -347,7 +349,14 @@ const LoginScreen = ({ onLogin }: { onLogin: (sess: EmpSession) => void }) => {
         return;
       }
       const u = (data as any).user;
-      onLogin({ userId: u.userId, name: u.name, empId: u.empId, emailId: u.emailId });
+      onLogin({
+        userId: u.userId,
+        name: u.name,
+        empId: u.empId,
+        emailId: u.emailId,
+        sessionToken: u.sessionToken,
+        sessionExpiresAt: u.sessionExpiresAt,
+      });
       toast.success(`Welcome, ${u.name || u.userId}!`);
     } catch {
       toast.error("Login failed. Please try again.");
@@ -479,7 +488,14 @@ const EmployeeLogin = () => {
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed?.userId) {
-          setSession({ userId: parsed.userId, name: parsed.name, empId: parsed.empId, emailId: parsed.emailId });
+          setSession({
+            userId: parsed.userId,
+            name: parsed.name,
+            empId: parsed.empId,
+            emailId: parsed.emailId,
+            sessionToken: parsed.sessionToken,
+            sessionExpiresAt: parsed.sessionExpiresAt,
+          });
         }
       }
     } catch {}
@@ -490,7 +506,13 @@ const EmployeeLogin = () => {
     setSession(sess);
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    if (session?.sessionToken) {
+      await supabase.functions.invoke("employee-login", {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${session.sessionToken}` },
+      }).catch(() => undefined);
+    }
     localStorage.removeItem(SESSION_KEY);
     setSession(null);
     toast.success("Signed out");

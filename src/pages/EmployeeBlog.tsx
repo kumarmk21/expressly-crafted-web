@@ -16,7 +16,10 @@ import {
   Heart,
   Calendar,
   Search,
+  Link2,
+  Sparkles,
 } from "lucide-react";
+import { FunctionsHttpError } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -106,15 +109,19 @@ const NewPostDialog = ({
   open,
   onOpenChange,
   authorName,
+  sessionToken,
   onCreated,
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   authorName: string;
+  sessionToken: string | null;
   onCreated: () => void;
 }) => {
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
+  const [autoSocialLink, setAutoSocialLink] = useState("");
+  const [generating, setGenerating] = useState(false);
   const [socialLinks, setSocialLinks] = useState("");
   const [tagInput, setTagInput] = useState("");
   const [tags, setTags] = useState<string[]>([]);
@@ -127,6 +134,7 @@ const NewPostDialog = ({
   const reset = () => {
     setTitle("");
     setBody("");
+    setAutoSocialLink("");
     setSocialLinks("");
     setTagInput("");
     setTags([]);
@@ -185,6 +193,41 @@ const NewPostDialog = ({
     }
   };
 
+  const handleAutomaticPublish = async () => {
+    const embed = getSocialEmbed(autoSocialLink);
+    if (!embed) {
+      toast.error("Paste a valid LinkedIn, Facebook or Instagram post link");
+      return;
+    }
+    if (!sessionToken) {
+      toast.error("Please sign out and sign in again to use automatic publishing");
+      return;
+    }
+
+    setGenerating(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("generate-social-blog", {
+        body: { url: embed.originalUrl },
+        headers: { Authorization: `Bearer ${sessionToken}` },
+      });
+      if (error) {
+        const message = error instanceof FunctionsHttpError
+          ? (await error.context.json().catch(() => null))?.error
+          : error.message;
+        toast.error(message || "The blog could not be created");
+        return;
+      }
+      toast.success(`Blog published: ${data.title}`);
+      reset();
+      onOpenChange(false);
+      onCreated();
+    } catch {
+      toast.error("The blog could not be created. Check existing posts before trying again.");
+    } finally {
+      setGenerating(false);
+    }
+  };
+
   const handlePublish = async () => {
     const parsed = postSchema.safeParse({ title, body, tags });
     if (!parsed.success) {
@@ -223,14 +266,56 @@ const NewPostDialog = ({
   };
 
   return (
-    <Dialog open={open} onOpenChange={(v) => { if (!v) reset(); onOpenChange(v); }}>
+    <Dialog open={open} onOpenChange={(v) => { if (generating) return; if (!v) reset(); onOpenChange(v); }}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="font-display uppercase tracking-wide">New Post</DialogTitle>
-          <DialogDescription>Share an update with the team. Anyone can read it.</DialogDescription>
+          <DialogDescription>Paste a social link for instant publishing, or write a post manually.</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-5">
+          <section className="border border-primary/30 bg-primary/5 p-4 space-y-3" aria-labelledby="auto-blog-heading">
+            <div className="flex items-center gap-2">
+              <Sparkles className="h-5 w-5 text-primary" aria-hidden="true" />
+              <h2 id="auto-blog-heading" className="font-bold text-foreground">Create blog from a social media link</h2>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              We read the public post, write the blog and publish it immediately with the original post embedded.
+            </p>
+            <Label htmlFor="auto-social-link" className="text-xs uppercase tracking-wider font-bold">
+              Public post link
+            </Label>
+            <div className="relative">
+              <Link2 className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" aria-hidden="true" />
+              <Input
+                id="auto-social-link"
+                type="url"
+                value={autoSocialLink}
+                onChange={(e) => setAutoSocialLink(e.target.value)}
+                placeholder="Paste LinkedIn, Facebook or Instagram post link"
+                className="pl-10 h-11 bg-background"
+                maxLength={2000}
+                disabled={generating}
+              />
+            </div>
+            <Button
+              type="button"
+              onClick={handleAutomaticPublish}
+              disabled={generating || !autoSocialLink.trim()}
+              className="w-full rounded-none font-bold"
+            >
+              {generating ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Sparkles className="h-4 w-4 mr-2" />}
+              {generating ? "Reading post and writing blog…" : "Create & publish blog"}
+            </Button>
+            <p className="text-xs text-muted-foreground">The blog goes live immediately. Private or login-only posts cannot be converted.</p>
+          </section>
+
+          <div className="flex items-center gap-3" aria-hidden="true">
+            <span className="h-px flex-1 bg-border" />
+            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Or write manually</span>
+            <span className="h-px flex-1 bg-border" />
+          </div>
+
           {/* Cover */}
           <div className="space-y-2">
             <Label className="text-xs uppercase tracking-wider font-bold">Cover image</Label>
@@ -480,6 +565,7 @@ const PostViewDialog = ({ post, onClose }: { post: BlogPost | null; onClose: () 
 const EmployeeBlog = () => {
   const navigate = useNavigate();
   const [authorName, setAuthorName] = useState<string | null>(null);
+  const [sessionToken, setSessionToken] = useState<string | null>(null);
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [likeCounts, setLikeCounts] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
@@ -503,6 +589,7 @@ const EmployeeBlog = () => {
         return;
       }
       setAuthorName(parsed.userId);
+      setSessionToken(typeof parsed.sessionToken === "string" ? parsed.sessionToken : null);
     } catch {
       navigate("/employee-login");
     }
@@ -568,7 +655,13 @@ const EmployeeBlog = () => {
     });
   }, [posts, query, activeTag]);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    if (sessionToken) {
+      await supabase.functions.invoke("employee-login", {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${sessionToken}` },
+      }).catch(() => undefined);
+    }
     localStorage.removeItem(SESSION_KEY);
     navigate("/employee-login");
   };
@@ -712,7 +805,13 @@ const EmployeeBlog = () => {
         </div>
       </footer>
 
-      <NewPostDialog open={openNew} onOpenChange={setOpenNew} authorName={authorName} onCreated={fetchPosts} />
+      <NewPostDialog
+        open={openNew}
+        onOpenChange={setOpenNew}
+        authorName={authorName}
+        sessionToken={sessionToken}
+        onCreated={fetchPosts}
+      />
       <PostViewDialog post={viewing} onClose={() => setViewing(null)} />
 
       <AlertDialog open={!!deleteTarget} onOpenChange={(v) => !v && setDeleteTarget(null)}>

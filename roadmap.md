@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Add secure employee sessions for automatic blog generation.
+- [x] Convert one public LinkedIn, Facebook, or Instagram link into a title and article using Lovable AI.
+- [ ] Publish the generated blog immediately, including its social embed, and verify the flow.
+
 - [x] Add and verify all legacy redirects, including case and trailing-slash variants.
 - [x] Verify sitewide self-referencing metadata and the 404 noindex notice with navigation links.
 - [x] Replace template social metadata with the requested 1200×630 brand image and verify the matching homepage title.
