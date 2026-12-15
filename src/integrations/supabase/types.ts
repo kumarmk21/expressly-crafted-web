@@ -1563,7 +1563,7 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "admin" | "user" | "hr"
+      app_role: "admin" | "user" | "hr" | "branding"
       app_role_vms: "receptionist" | "official" | "admin"
       notification_status_vms: "sent" | "failed" | "pending"
       notification_type_vms: "sms" | "push"
@@ -1700,7 +1700,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "user", "hr"],
+      app_role: ["admin", "user", "hr", "branding"],
       app_role_vms: ["receptionist", "official", "admin"],
       notification_status_vms: ["sent", "failed", "pending"],
       notification_type_vms: ["sms", "push"],
