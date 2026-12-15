@@ -4,7 +4,8 @@ import { Helmet } from "react-helmet-async";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { FunctionsHttpError } from "@supabase/supabase-js";
 import { toast } from "sonner";
-import { ArrowLeft, Link2, Loader2, LogOut, Megaphone, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, Link2, Loader2, Lock, LogOut, Mail, Newspaper, Plus, Trash2 } from "lucide-react";
+import loginBg from "@/assets/hero-bg-scorpion-red.jpg";
 import { supabase } from "@/integrations/supabase/client";
 import { useRoleAccess } from "@/hooks/useRoleAccess";
 import { getSocialEmbed } from "@/lib/socialEmbeds";
@@ -18,7 +19,7 @@ import {
 } from "@/components/ui/alert-dialog";
 
 type SocialPost = { id: string; title: string; social_embed_urls: string[]; created_at: string };
-const POSTS_KEY = ["branding-social-posts"];
+const POSTS_KEY = ["blog-social-posts"];
 
 export const SocialPostManager = () => {
   const queryClient = useQueryClient();
@@ -124,10 +125,11 @@ export const SocialPostManager = () => {
   </div>;
 };
 
-export default function Branding() {
+export default function BlogLogin() {
   const { loading, allowed, signedIn } = useRoleAccess(["branding", "admin"]);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const submit = async (event: React.FormEvent) => {
@@ -140,25 +142,66 @@ export default function Branding() {
     const { error: failure } = await supabase.auth.signOut();
     if (failure) setError(failure.message);
   };
-  return <div className="min-h-screen bg-background text-foreground">
-    <Helmet><title>Branding · Social posts | Scorpion Express</title><meta name="robots" content="noindex,nofollow" /></Helmet>
+  const head = <Helmet><title>Blog sign in | Scorpion Express</title><meta name="robots" content="noindex,nofollow" /></Helmet>;
+
+  if (loading) return <div className="min-h-screen bg-background flex items-center justify-center">{head}<Loader2 aria-label="Checking access" className="animate-spin text-primary" /></div>;
+
+  if (allowed) return <div className="min-h-screen bg-background text-foreground">
+    {head}
     <header className="border-b border-border">
       <div className="mx-auto max-w-6xl px-4 py-5 flex flex-wrap items-center justify-between gap-3">
-        <Link to="/blog" className="inline-flex items-center gap-2 font-semibold text-primary"><Megaphone className="h-5 w-5" /> Scorpion Express · Branding</Link>
-        {signedIn ? <Button variant="outline" onClick={signOut}><LogOut /> Sign out</Button> : <Button variant="ghost" asChild><Link to="/blog"><ArrowLeft /> Blog</Link></Button>}
+        <Link to="/blog" className="inline-flex items-center gap-2 font-semibold text-primary"><Newspaper className="h-5 w-5" /> Scorpion Express · Blog</Link>
+        <Button variant="outline" onClick={signOut}><LogOut /> Sign out</Button>
       </div>
     </header>
-    {loading ? <div className="flex justify-center py-20"><Loader2 aria-label="Checking access" className="animate-spin" /></div> : allowed ?
-      <main className="mx-auto max-w-6xl px-4 py-8"><h1 className="text-3xl mb-6">Social posts</h1><SocialPostManager /></main> :
-      <main className="mx-auto max-w-md px-4 py-12">
-        <h1 className="text-3xl mb-6">Branding sign in</h1>
-        {signedIn ? <p role="alert" className="text-destructive">This account does not have permission to manage social posts.</p> :
-          <form onSubmit={submit} className="space-y-5">
-            <div className="space-y-2"><Label htmlFor="branding-email">Email address</Label><Input id="branding-email" type="email" autoComplete="username" required value={email} onChange={e => setEmail(e.target.value)} /></div>
-            <div className="space-y-2"><Label htmlFor="branding-password">Password</Label><Input id="branding-password" type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} /></div>
-            <Button disabled={busy} type="submit" className="w-full">{busy && <Loader2 className="animate-spin" />} Sign in</Button>
-          </form>}
-        {error && <p role="alert" className="mt-4 text-destructive">{error}</p>}
-      </main>}
+    <main className="mx-auto max-w-6xl px-4 py-8">
+      <h1 className="text-3xl mb-6">Social posts</h1>
+      {error && <p role="alert" className="mb-4 text-destructive">{error}</p>}
+      <SocialPostManager />
+    </main>
+  </div>;
+
+  return <div className="relative min-h-screen overflow-hidden bg-foreground text-foreground">
+    {head}
+    <img src={loginBg} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover object-right" />
+    <div className="absolute inset-0 bg-gradient-to-r from-foreground/85 via-foreground/55 to-foreground/10" aria-hidden="true" />
+    <div className="relative mx-auto flex min-h-screen max-w-6xl flex-col px-4 py-6 sm:px-6">
+      <Link to="/blog" className="inline-flex w-fit items-center gap-2 text-sm font-medium text-background/90 hover:text-background"><ArrowLeft className="h-4 w-4" /> Back to Blog</Link>
+      <main className="flex flex-1 items-center py-8">
+        <div className="w-full max-w-md">
+          <p className="mb-3 inline-flex items-center gap-2 bg-primary px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary-foreground"><Newspaper className="h-4 w-4" aria-hidden="true" /> Scorpion Express Blog</p>
+          <div className="border-t-4 border-primary bg-background/95 p-6 shadow-2xl backdrop-blur sm:p-8">
+            <h1 className="text-3xl">Blog sign in</h1>
+            <p className="mt-2 text-sm text-muted-foreground">Sign in to add or remove the social media posts shown on the website Blog.</p>
+            {signedIn ? <div className="mt-6 space-y-4">
+              <p role="alert" className="text-destructive">This account does not have permission to manage social posts.</p>
+              <Button variant="outline" onClick={signOut} className="w-full"><LogOut /> Sign out</Button>
+            </div> :
+              <form onSubmit={submit} className="mt-6 space-y-5">
+                <div className="space-y-2">
+                  <Label htmlFor="blog-email">Email address</Label>
+                  <div className="relative">
+                    <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+                    <Input id="blog-email" type="email" autoComplete="username" required value={email} onChange={e => setEmail(e.target.value)} className="h-12 pl-10" placeholder="name@scorpiongroup.in" />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="blog-password">Password</Label>
+                  <div className="relative">
+                    <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+                    <Input id="blog-password" type={showPassword ? "text" : "password"} autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} className="h-12 pl-10 pr-11" />
+                    <button type="button" onClick={() => setShowPassword(v => !v)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center text-muted-foreground hover:text-foreground">
+                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
+                </div>
+                <Button disabled={busy} type="submit" className="h-12 w-full text-base">{busy && <Loader2 className="animate-spin" />} Sign in</Button>
+              </form>}
+            {error && <p role="alert" className="mt-4 text-sm text-destructive">{error}</p>}
+          </div>
+          <p className="mt-4 text-xs text-background/80">For authorised Scorpion Express staff only.</p>
+        </div>
+      </main>
+    </div>
   </div>;
 }

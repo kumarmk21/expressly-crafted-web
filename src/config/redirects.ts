@@ -23,4 +23,5 @@ export const redirects: Record<string, string> = {
   "/career": "/careers",
   "/privacy-policy": "/legal/privacy-policy",
   "/terms": "/legal/terms-and-conditions",
+  "/branding": "/blog/login",
 };

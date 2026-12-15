@@ -88,7 +88,7 @@ const Footer = () => {
             <Link to="/legal/disclaimer" className="hover:text-primary">Disclaimer</Link>
             <Link to="/admin" aria-label="Admin panel" title="Admin panel" className="inline-flex items-center gap-1 hover:text-primary"><Lock className="h-3 w-3" /> Admin</Link>
             <Link to="/hr" aria-label="HR sign in" title="HR sign in" className="inline-flex items-center gap-1 hover:text-primary"><Lock className="h-3 w-3" /> HR sign in</Link>
-            <Link to="/branding" aria-label="Branding sign in" title="Branding sign in" className="inline-flex items-center gap-1 hover:text-primary"><Lock className="h-3 w-3" /> Branding sign in</Link>
+            <Link to="/blog/login" aria-label="Blog sign in" title="Blog sign in" className="inline-flex items-center gap-1 hover:text-primary"><Lock className="h-3 w-3" /> Blog sign in</Link>
           </div>
         </div>
       </div>

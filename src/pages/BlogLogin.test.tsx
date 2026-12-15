@@ -1,7 +1,7 @@
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { SocialPostManager } from "./Branding";
+import { SocialPostManager } from "./BlogLogin";
 
 const saved = { id: "post-1", title: "Instagram post", social_embed_urls: ["https://www.instagram.com/p/OLD1/"], created_at: "2026-12-01T00:00:00Z" };
 const { invoke, toastError, from, deleteEq } = vi.hoisted(() => ({ invoke: vi.fn(), toastError: vi.fn(), from: vi.fn(), deleteEq: vi.fn() }));
@@ -11,7 +11,7 @@ vi.mock("@/components/SocialPostEmbeds", () => ({ default: () => null }));
 
 const show = () => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><SocialPostManager /></QueryClientProvider>);
 
-describe("branding social posts", () => {
+describe("blog social posts", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     const list: any = { select: () => list, eq: () => list, order: () => list, limit: () => Promise.resolve({ data: [saved], error: null }) };

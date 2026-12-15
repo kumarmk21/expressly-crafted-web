@@ -20,7 +20,7 @@ const ServiceDetail = lazy(() => import("./pages/ServiceDetail"));
 const AboutUs = lazy(() => import("./pages/AboutUs"));
 const Careers = lazy(() => import("./pages/Careers"));
 const HR = lazy(() => import("./pages/HR"));
-const Branding = lazy(() => import("./pages/Branding"));
+const BlogLogin = lazy(() => import("./pages/BlogLogin"));
 const CustomerPortal = lazy(() => import("./pages/CustomerPortal"));
 const ContactUs = lazy(() => import("./pages/ContactUs"));
 const CargoProtection = lazy(() => import("./pages/CargoProtection"));
@@ -68,7 +68,7 @@ const App = () => (
               <Route path="/about" element={<AboutUs />} />
               <Route path="/careers" element={<Careers />} />
               <Route path="/hr" element={<HR />} />
-              <Route path="/branding" element={<Branding />} />
+              <Route path="/blog/login" element={<BlogLogin />} />
               <Route path="/customer-portal" element={<CustomerPortal />} />
               <Route path="/contact" element={<ContactUs />} />
               <Route path="/network" element={<Network />} />
