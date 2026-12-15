@@ -1,8 +1,11 @@
 # Roadmap
 
+- [x] Move social post saving out of the Employee Portal to a separate Branding sign-in page with add and delete.
+- [ ] Create the branding@scorpiongroup.in login and verify a signed-in save and delete.
+
 - [x] Replace the article generator with an authenticated link-only save option and original social posts in both blog feeds.
 - [x] Verify the save flow with mocked requests, unauthenticated access blocking, real LinkedIn embed content, desktop/mobile display, and all 85 tests.
-- [ ] Verify a real employee-authenticated save and live Facebook/Instagram posts: waiting for an employee session and public post links.
+- [ ] Verify live Facebook/Instagram posts: waiting for public post links.
 
 - [x] Add and verify all legacy redirects, including case and trailing-slash variants.
 - [x] Verify sitewide self-referencing metadata and the 404 noindex notice with navigation links.

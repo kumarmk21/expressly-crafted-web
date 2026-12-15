@@ -16,9 +16,7 @@ import {
   Heart,
   Calendar,
   Search,
-  Link2,
 } from "lucide-react";
-import { FunctionsHttpError } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -104,23 +102,19 @@ const uploadImage = async (file: File): Promise<string> => {
   return data.publicUrl;
 };
 
-export const NewPostDialog = ({
+const NewPostDialog = ({
   open,
   onOpenChange,
   authorName,
-  sessionToken,
   onCreated,
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   authorName: string;
-  sessionToken: string | null;
   onCreated: () => void;
 }) => {
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
-  const [autoSocialLink, setAutoSocialLink] = useState("");
-  const [generating, setGenerating] = useState(false);
   const [socialLinks, setSocialLinks] = useState("");
   const [tagInput, setTagInput] = useState("");
   const [tags, setTags] = useState<string[]>([]);
@@ -133,7 +127,6 @@ export const NewPostDialog = ({
   const reset = () => {
     setTitle("");
     setBody("");
-    setAutoSocialLink("");
     setSocialLinks("");
     setTagInput("");
     setTags([]);
@@ -192,41 +185,6 @@ export const NewPostDialog = ({
     }
   };
 
-  const handleAutomaticPublish = async () => {
-    const embed = getSocialEmbed(autoSocialLink);
-    if (!embed) {
-      toast.error("Paste a valid LinkedIn, Facebook or Instagram post link");
-      return;
-    }
-    if (!sessionToken) {
-      toast.error("Please sign out and sign in again to save a social post");
-      return;
-    }
-
-    setGenerating(true);
-    try {
-      const { error } = await supabase.functions.invoke("save-social-post", {
-        body: { url: embed.originalUrl },
-        headers: { Authorization: `Bearer ${sessionToken}` },
-      });
-      if (error) {
-        const message = error instanceof FunctionsHttpError
-          ? (await error.context.json().catch(() => null))?.error
-          : error.message;
-        toast.error(message || "The social post could not be saved");
-        return;
-      }
-      toast.success("Social post saved and published to Blog");
-      reset();
-      onOpenChange(false);
-      onCreated();
-    } catch {
-      toast.error("The post could not be saved. Check existing posts before trying again.");
-    } finally {
-      setGenerating(false);
-    }
-  };
-
   const handlePublish = async () => {
     const parsed = postSchema.safeParse({ title, body, tags });
     if (!parsed.success) {
@@ -265,56 +223,14 @@ export const NewPostDialog = ({
   };
 
   return (
-    <Dialog open={open} onOpenChange={(v) => { if (generating) return; if (!v) reset(); onOpenChange(v); }}>
+    <Dialog open={open} onOpenChange={(v) => { if (!v) reset(); onOpenChange(v); }}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="font-display uppercase tracking-wide">New Post</DialogTitle>
-          <DialogDescription>Paste a social post link and save it to Blog, or write a post manually.</DialogDescription>
+          <DialogDescription>Write a post for the team blog.</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-5">
-          <section className="border border-primary/30 bg-primary/5 p-4 space-y-3" aria-labelledby="auto-blog-heading">
-            <div className="flex items-center gap-2">
-              <Link2 className="h-5 w-5 text-primary" aria-hidden="true" />
-              <h2 id="auto-blog-heading" className="font-bold text-foreground">Add a social media post</h2>
-            </div>
-            <p className="text-sm text-muted-foreground">
-              Paste your Instagram, Facebook or LinkedIn post link. Save it to display the actual post on the website — no title or article needed.
-            </p>
-            <Label htmlFor="auto-social-link" className="text-xs uppercase tracking-wider font-bold">
-              Public post link
-            </Label>
-            <div className="relative">
-              <Link2 className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" aria-hidden="true" />
-              <Input
-                id="auto-social-link"
-                type="url"
-                value={autoSocialLink}
-                onChange={(e) => setAutoSocialLink(e.target.value)}
-                placeholder="Paste LinkedIn, Facebook or Instagram post link"
-                className="pl-10 h-11 bg-background"
-                maxLength={2000}
-                disabled={generating}
-              />
-            </div>
-            <Button
-              type="button"
-              onClick={handleAutomaticPublish}
-              disabled={generating || !autoSocialLink.trim()}
-              className="w-full rounded-none font-bold"
-            >
-              {generating ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Plus className="h-4 w-4 mr-2" />}
-              {generating ? "Saving post…" : "Save social post"}
-            </Button>
-            <p className="text-xs text-muted-foreground">Appears in Blog immediately after saving. The original post must be public and allow embedding. If it cannot load, visitors can open the original link.</p>
-          </section>
-
-          <div className="flex items-center gap-3" aria-hidden="true">
-            <span className="h-px flex-1 bg-border" />
-            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Or write manually</span>
-            <span className="h-px flex-1 bg-border" />
-          </div>
-
           {/* Cover */}
           <div className="space-y-2">
             <Label className="text-xs uppercase tracking-wider font-bold">Cover image</Label>
@@ -811,7 +727,6 @@ const EmployeeBlog = () => {
         open={openNew}
         onOpenChange={setOpenNew}
         authorName={authorName}
-        sessionToken={sessionToken}
         onCreated={fetchPosts}
       />
       <PostViewDialog post={viewing} onClose={() => setViewing(null)} />
