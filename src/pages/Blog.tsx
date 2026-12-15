@@ -325,6 +325,9 @@ const Blog = () => {
               const count = likeCounts[post.id] || 0;
               return (
                 <article key={post.id} className="group bg-white border border-border hover:border-primary hover:shadow-lg transition-all flex flex-col">
+                  {!post.body.trim() && post.social_embed_urls?.length > 0 && (
+                    <SocialPostEmbeds urls={post.social_embed_urls} />
+                  )}
                   {post.cover_image_url && (
                     <button onClick={() => setViewing(post)} className="aspect-[16/9] overflow-hidden bg-muted text-left">
                       <img src={post.cover_image_url} alt={post.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" />

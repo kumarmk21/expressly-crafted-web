@@ -1,9 +1,8 @@
 # Roadmap
 
-- [x] Add secure employee sessions for automatic blog generation.
-- [x] Convert one public LinkedIn, Facebook, or Instagram link into a title and article using Lovable AI.
-- [x] Publish the generated blog immediately, including its social embed; AI conversion, access blocking and editor verified.
-- [ ] Verify the final authenticated live-publish click: requires an employee to sign out and back in; the disposable test session was not approved.
+- [x] Replace the article generator with an authenticated link-only save option and original social posts in both blog feeds.
+- [x] Verify the save flow with mocked requests, unauthenticated access blocking, real LinkedIn embed content, desktop/mobile display, and all 85 tests.
+- [ ] Verify a real employee-authenticated save and live Facebook/Instagram posts: waiting for an employee session and public post links.
 
 - [x] Add and verify all legacy redirects, including case and trailing-slash variants.
 - [x] Verify sitewide self-referencing metadata and the 404 noindex notice with navigation links.

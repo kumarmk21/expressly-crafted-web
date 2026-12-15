@@ -19,3 +19,4 @@
 - Every public page address the site publishes — canonical, og:url, structured-data URLs, sitemap entries and stored asset URLs — uses the project's own primary domain, never the Lovable preview host, because search engines show the address a page declares as its own.
 - RouteMetadata exclusively owns canonical, og:url and share-image tags inside BrowserRouter; deriving URLs from the current pathname covers every route without duplicate page-level canonicals, and static social fallbacks use Helmet's data-rh marker so they are replaced rather than duplicated.
 - Legacy paths live in one redirects map and App registers case-insensitive Navigate replacements; keep destination services reachable through aliases when their historical slugs differ.
+- Link-only social posts use the authenticated save-social-post endpoint, store an empty body and the original URL, and render official embeds directly in both blog feeds; no AI or scraping is needed.

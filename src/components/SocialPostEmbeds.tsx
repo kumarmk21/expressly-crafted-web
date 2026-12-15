@@ -21,7 +21,7 @@ const SocialPostEmbeds = ({ urls }: { urls?: string[] | null }) => {
     <section aria-label="Embedded social media posts" className="space-y-5 border-y border-border bg-muted/20 px-3 py-5 sm:px-5">
       <div className="text-center">
         <p className="text-xs font-bold uppercase tracking-wider text-primary">From our social channels</p>
-        <p className="mt-1 text-xs text-muted-foreground">View the original posts without leaving this article.</p>
+        <p className="mt-1 text-xs text-muted-foreground">View the actual social posts here. If a post is unavailable, use Open original.</p>
       </div>
       {embeds.map((embed) => {
         const Icon = platformIcons[embed.platform];

@@ -17,7 +17,6 @@ import {
   Calendar,
   Search,
   Link2,
-  Sparkles,
 } from "lucide-react";
 import { FunctionsHttpError } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/button";
@@ -105,7 +104,7 @@ const uploadImage = async (file: File): Promise<string> => {
   return data.publicUrl;
 };
 
-const NewPostDialog = ({
+export const NewPostDialog = ({
   open,
   onOpenChange,
   authorName,
@@ -200,13 +199,13 @@ const NewPostDialog = ({
       return;
     }
     if (!sessionToken) {
-      toast.error("Please sign out and sign in again to use automatic publishing");
+      toast.error("Please sign out and sign in again to save a social post");
       return;
     }
 
     setGenerating(true);
     try {
-      const { data, error } = await supabase.functions.invoke("generate-social-blog", {
+      const { error } = await supabase.functions.invoke("save-social-post", {
         body: { url: embed.originalUrl },
         headers: { Authorization: `Bearer ${sessionToken}` },
       });
@@ -214,15 +213,15 @@ const NewPostDialog = ({
         const message = error instanceof FunctionsHttpError
           ? (await error.context.json().catch(() => null))?.error
           : error.message;
-        toast.error(message || "The blog could not be created");
+        toast.error(message || "The social post could not be saved");
         return;
       }
-      toast.success(`Blog published: ${data.title}`);
+      toast.success("Social post saved and published to Blog");
       reset();
       onOpenChange(false);
       onCreated();
     } catch {
-      toast.error("The blog could not be created. Check existing posts before trying again.");
+      toast.error("The post could not be saved. Check existing posts before trying again.");
     } finally {
       setGenerating(false);
     }
@@ -270,17 +269,17 @@ const NewPostDialog = ({
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="font-display uppercase tracking-wide">New Post</DialogTitle>
-          <DialogDescription>Paste a social link for instant publishing, or write a post manually.</DialogDescription>
+          <DialogDescription>Paste a social post link and save it to Blog, or write a post manually.</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-5">
           <section className="border border-primary/30 bg-primary/5 p-4 space-y-3" aria-labelledby="auto-blog-heading">
             <div className="flex items-center gap-2">
-              <Sparkles className="h-5 w-5 text-primary" aria-hidden="true" />
-              <h2 id="auto-blog-heading" className="font-bold text-foreground">Create blog from a social media link</h2>
+              <Link2 className="h-5 w-5 text-primary" aria-hidden="true" />
+              <h2 id="auto-blog-heading" className="font-bold text-foreground">Add a social media post</h2>
             </div>
             <p className="text-sm text-muted-foreground">
-              We read the public post, write the blog and publish it immediately with the original post embedded.
+              Paste your Instagram, Facebook or LinkedIn post link. Save it to display the actual post on the website — no title or article needed.
             </p>
             <Label htmlFor="auto-social-link" className="text-xs uppercase tracking-wider font-bold">
               Public post link
@@ -304,10 +303,10 @@ const NewPostDialog = ({
               disabled={generating || !autoSocialLink.trim()}
               className="w-full rounded-none font-bold"
             >
-              {generating ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Sparkles className="h-4 w-4 mr-2" />}
-              {generating ? "Reading post and writing blog…" : "Create & publish blog"}
+              {generating ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Plus className="h-4 w-4 mr-2" />}
+              {generating ? "Saving post…" : "Save social post"}
             </Button>
-            <p className="text-xs text-muted-foreground">The blog goes live immediately. Private or login-only posts cannot be converted.</p>
+            <p className="text-xs text-muted-foreground">Appears in Blog immediately after saving. The original post must be public and allow embedding. If it cannot load, visitors can open the original link.</p>
           </section>
 
           <div className="flex items-center gap-3" aria-hidden="true">
@@ -470,6 +469,9 @@ const PostCard = ({
   onDelete: () => void;
 }) => (
   <article className="group bg-white border border-border hover:border-primary hover:shadow-lg transition-all flex flex-col">
+    {!post.body.trim() && post.social_embed_urls?.length > 0 && (
+      <SocialPostEmbeds urls={post.social_embed_urls} />
+    )}
     {post.cover_image_url && (
       <button onClick={onOpen} className="aspect-[16/9] overflow-hidden bg-muted text-left">
         <img
