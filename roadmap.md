@@ -2,7 +2,8 @@
 
 - [x] Add secure employee sessions for automatic blog generation.
 - [x] Convert one public LinkedIn, Facebook, or Instagram link into a title and article using Lovable AI.
-- [ ] Publish the generated blog immediately, including its social embed, and verify the flow.
+- [x] Publish the generated blog immediately, including its social embed; AI conversion, access blocking and editor verified.
+- [ ] Verify the final authenticated live-publish click: requires an employee to sign out and back in; the disposable test session was not approved.
 
 - [x] Add and verify all legacy redirects, including case and trailing-slash variants.
 - [x] Verify sitewide self-referencing metadata and the 404 noindex notice with navigation links.
