@@ -5,8 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { FunctionsHttpError } from "@supabase/supabase-js";
 import { toast } from "sonner";
 import { ArrowLeft, Eye, EyeOff, Link2, Loader2, Lock, LogOut, Mail, Newspaper, Plus, Trash2 } from "lucide-react";
-import loginBg from "@/assets/blog-login-tempo.jpg";
-import loginBgMobile from "@/assets/blog-login-tempo-mobile.jpg";
+import loginBg from "@/assets/blog-login-truck.jpg";
 import { supabase } from "@/integrations/supabase/client";
 import { useRoleAccess } from "@/hooks/useRoleAccess";
 import { getSocialEmbed } from "@/lib/socialEmbeds";
@@ -166,11 +165,11 @@ export default function BlogLogin() {
     {head}
     {/* Phones: the tempo photo sits as a band across the top so the vehicle stays visible above the form */}
     <div className="relative h-[28vh] min-h-[200px] w-full shrink-0 overflow-hidden md:hidden">
-      <img src={loginBgMobile} alt="" aria-hidden="true" className="h-full w-full object-cover object-center" />
+      <img src={loginBg} alt="" aria-hidden="true" className="h-full w-full object-cover object-center" />
       <div className="absolute inset-0 bg-gradient-to-b from-foreground/40 via-transparent to-foreground" aria-hidden="true" />
     </div>
     {/* Larger screens: the tempo photo fills the page behind the sign-in card */}
-    <img src={loginBg} alt="" aria-hidden="true" className="absolute inset-0 hidden h-full w-full object-cover object-left md:block" />
+    <img src={loginBg} alt="" aria-hidden="true" className="absolute inset-0 hidden h-full w-full object-cover object-right md:block" />
     <div className="absolute inset-0 hidden bg-gradient-to-r from-foreground/85 via-foreground/55 to-foreground/10 md:block" aria-hidden="true" />
     <div className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pb-24 pt-4 sm:px-6 md:pb-6 md:pt-6">
       <Link to="/blog" className="inline-flex w-fit items-center gap-2 text-sm font-medium text-background/90 hover:text-background"><ArrowLeft className="h-4 w-4" /> Back to Blog</Link>
