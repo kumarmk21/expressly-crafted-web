@@ -685,6 +685,34 @@ export type Database = {
         }
         Relationships: []
       }
+      employee_sso_tickets: {
+        Row: {
+          code_hash: string
+          created_at: string
+          expires_at: string
+          id: string
+          target: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          code_hash: string
+          created_at?: string
+          expires_at: string
+          id?: string
+          target: string
+          user_id: string
+        }
+        Update: {
+          code_hash?: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          target?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       events_news: {
         Row: {
           active: boolean

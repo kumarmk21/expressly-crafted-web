@@ -37,6 +37,8 @@ import portalBg from "@/assets/emp-portal-bg.jpg";
 import dashboardBg from "@/assets/emp-portal-dashboard-bg.jpg";
 import { supabase } from "@/integrations/supabase/client";
 
+import { openPortalWithSso, ssoTargetForUrl } from "@/lib/portalSso";
+
 const SESSION_KEY = "scorpion_emp_session";
 
 type EmpSession = {
@@ -281,6 +283,12 @@ const ModulesDashboard = ({ session, onLogout }: { session: EmpSession; onLogout
                           href={m.url}
                           target="_blank"
                           rel="noopener noreferrer"
+                          onClick={(e) => {
+                            const ssoTarget = ssoTargetForUrl(m.url);
+                            if (!ssoTarget || !session.sessionToken) return;
+                            e.preventDefault();
+                            void openPortalWithSso(m.url, ssoTarget, session.sessionToken);
+                          }}
                           className="group relative bg-white border border-border p-5 hover:border-primary hover:shadow-lg transition-all flex items-start gap-4"
                         >
                           <span className="flex h-12 w-12 shrink-0 items-center justify-center bg-primary/10 text-primary group-hover:bg-primary group-hover:text-white transition-colors">
