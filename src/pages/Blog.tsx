@@ -26,6 +26,8 @@ type BlogPost = {
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 
+import { forgetLike, isAlreadyLiked, readLikedPosts, rememberLike } from "@/lib/blogLikes";
+
 const getVisitorKey = () => {
   let v = localStorage.getItem(VISITOR_KEY_STORAGE);
   if (!v) {
@@ -155,7 +157,7 @@ const Blog = () => {
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [loading, setLoading] = useState(true);
   const [likeCounts, setLikeCounts] = useState<Record<string, number>>({});
-  const [likedByMe, setLikedByMe] = useState<Record<string, string>>({}); // postId -> likeRowId
+  const [likedByMe, setLikedByMe] = useState<Record<string, string>>({}); // posts this visitor liked
   const [query, setQuery] = useState("");
   const [activeTag, setActiveTag] = useState<string | null>(null);
   const [viewing, setViewing] = useState<BlogPost | null>(null);
@@ -178,15 +180,13 @@ const Blog = () => {
 
     const { data: likes } = await supabase
       .from("blog_post_likes")
-      .select("id, post_id, visitor_key");
+      .select("post_id");
     const counts: Record<string, number> = {};
-    const mine: Record<string, string> = {};
     (likes || []).forEach((l: any) => {
       counts[l.post_id] = (counts[l.post_id] || 0) + 1;
-      if (l.visitor_key === visitorKey) mine[l.post_id] = l.id;
     });
     setLikeCounts(counts);
-    setLikedByMe(mine);
+    setLikedByMe(readLikedPosts());
     setLoading(false);
   };
 
@@ -213,32 +213,34 @@ const Blog = () => {
   }, []);
 
   const toggleLike = async (post: BlogPost) => {
-    const existingId = likedByMe[post.id];
-    if (existingId) {
+    if (likedByMe[post.id]) {
       // optimistic
       setLikedByMe((m) => { const c = { ...m }; delete c[post.id]; return c; });
       setLikeCounts((c) => ({ ...c, [post.id]: Math.max(0, (c[post.id] || 1) - 1) }));
       const { data: removed, error } = await (supabase.rpc as any)("unlike_blog_post", {
-        p_like_id: existingId,
+        p_like_id: post.id, // the server accepts the post's id and checks this visitor's key
         p_visitor_key: visitorKey,
       });
-      if (error || !removed) {
+      if (error) {
+        rememberLike(post.id);
         toast.error("Couldn't remove like");
         fetchAll();
+      } else {
+        forgetLike(post.id);
+        if (!removed) fetchAll();
       }
     } else {
-      setLikedByMe((m) => ({ ...m, [post.id]: "pending" }));
+      setLikedByMe((m) => ({ ...m, [post.id]: post.id }));
       setLikeCounts((c) => ({ ...c, [post.id]: (c[post.id] || 0) + 1 }));
-      const { data, error } = await supabase
+      const { error } = await supabase
         .from("blog_post_likes")
-        .insert({ post_id: post.id, visitor_key: visitorKey })
-        .select("id")
-        .single();
-      if (error || !data) {
+        .insert({ post_id: post.id, visitor_key: visitorKey });
+      if (error && !isAlreadyLiked(error)) {
         toast.error("Couldn't like post");
         fetchAll();
       } else {
-        setLikedByMe((m) => ({ ...m, [post.id]: data.id }));
+        rememberLike(post.id);
+        if (error) fetchAll(); // already liked earlier: show the true count
       }
     }
   };
