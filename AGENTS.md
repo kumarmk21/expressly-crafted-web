@@ -22,3 +22,4 @@
 - Link-only social posts are managed only on the dedicated lazy-loaded Blog sign-in page at /blog/login (the visible name is "Blog", never "Branding"; the server role keeps its internal name): the save-social-post endpoint verifies the Supabase sign-in and a server-held branding/admin role, stores an empty body and the original URL, deletion is limited by RLS to link-only posts, and both blog feeds render official embeds; no AI or scraping is needed.
 
 - Employee Blog is not a deletion authority: route social-post management to /blog/login and keep written-article deletion in Admin, because employee sessions do not grant Supabase Blog roles.
+- Blog posts are written only by server endpoints that verify the caller (employee session or Supabase role) and set the author themselves; browsers have no direct insert on blog_posts except admins, because browser-stored employee state is not proof of sign-in.

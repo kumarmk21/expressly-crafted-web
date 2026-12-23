@@ -95,11 +95,13 @@ const NewPostDialog = ({
   open,
   onOpenChange,
   authorName,
+  sessionToken,
   onCreated,
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   authorName: string;
+  sessionToken: string | null;
   onCreated: () => void;
 }) => {
   const [title, setTitle] = useState("");
@@ -191,15 +193,27 @@ const NewPostDialog = ({
       return;
     }
     setPublishing(true);
-    const { error } = await supabase.from("blog_posts").insert({
-      author_name: authorName,
-      title: parsed.data.title,
-      body: parsed.data.body,
-      cover_image_url: coverUrl,
-      social_embed_urls: socialEmbeds.map((embed) => embed!.originalUrl),
-      tags: parsed.data.tags,
-      is_published: true,
+    if (!sessionToken) {
+      setPublishing(false);
+      toast.error("Please sign out and sign in again to publish a post.");
+      return;
+    }
+    // Publishing goes through the server, which verifies the employee session and sets the author itself.
+    const { data, error: failure } = await supabase.functions.invoke("publish-employee-blog-post", {
+      headers: { Authorization: `Bearer ${sessionToken}` },
+      body: {
+        title: parsed.data.title,
+        body: parsed.data.body,
+        tags: parsed.data.tags,
+        coverImageUrl: coverUrl,
+        socialUrls: socialEmbeds.map((embed) => embed!.originalUrl),
+      },
     });
+    let error: { message: string } | null = null;
+    if (failure || !data?.success) {
+      const details = await (failure as { context?: Response } | null)?.context?.json?.().catch(() => null);
+      error = { message: details?.error || data?.error || "The post could not be published. Please try again." };
+    }
     setPublishing(false);
     if (error) {
       toast.error(error.message);
@@ -702,6 +716,7 @@ const EmployeeBlog = () => {
         open={openNew}
         onOpenChange={setOpenNew}
         authorName={authorName}
+        sessionToken={sessionToken}
         onCreated={fetchPosts}
       />
       <PostViewDialog post={viewing} onClose={() => setViewing(null)} />
