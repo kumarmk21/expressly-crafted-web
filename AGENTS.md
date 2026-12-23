@@ -23,3 +23,4 @@
 
 - Employee Blog is not a deletion authority: route social-post management to /blog/login and keep written-article deletion in Admin, because employee sessions do not grant Supabase Blog roles.
 - Blog posts are written only by server endpoints that verify the caller (employee session or Supabase role) and set the author themselves; browsers have no direct insert on blog_posts except admins, because browser-stored employee state is not proof of sign-in.
+- Other Scorpion portals are signed into from the Employee Portal with a one-time, 60-second pass: the ticket endpoint issues it only to a server-verified employee session for an allowlisted portal, and the portal's own server redeems it through the verify endpoint, so no password or shared secret ever travels in a link.

@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Add the SOP Portal tile to the Employee Portal and build the one-time sign-in pass (website side live; verified on a test copy of the SOP portal).
+- [ ] Automatic SOP sign-in on the live SOP portal: waiting for the updated app.py and config.py to be installed on sop.scorpiongroup.in.
+
 - [x] Move social post saving out of the Employee Portal to a separate Branding sign-in page with add and delete.
 - [x] Create the branding@scorpiongroup.in login (sign-in verified).
 - [x] Move the login to /blog/login, rename it "Blog sign in", and redesign it with a background photo.
